@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物理考试 - 二维码分享</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .qrcode-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 15px;
+        }
+        
+        #qrcode {
+            display: inline-block;
+        }
+        
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .info-box li {
+            color: #555;
+            margin-bottom: 8px;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.6;
+        }
+        
+        .info-box li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-section label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .input-section input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-section input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .share-methods {
+            display: grid;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .method-card {
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .method-card:hover {
+            border-color: #667eea;
+            background: #f9f9ff;
+            transform: translateX(5px);
+        }
+        
+        .method-card h4 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .method-card p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .method-card .icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-card .number {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                min-width: unset;
+            }
+        }
+        
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 物理在线考试</h1>
+            <p>扫描二维码或分享链接到微信群</p>
+        </div>
+        
+        <div class="success-message" id="successMsg"></div>
+        
+        <!-- 统计信息 -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number">160+</div>
+                <div class="label">题库规模</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">80</div>
+                <div class="label">满分分数</div>
+            </div>
+        </div>
+        
+        <!-- 二维码 -->
+        <div class="qrcode-wrapper">
+            <div id="qrcode"></div>
+        </div>
+        
+        <!-- 考试信息 -->
+        <div class="info-box">
+            <h3>📝 考试信息</h3>
+            <ul>
+                <li>包含八九年级全部知识点</li>
+                <li>自动随机组卷，每次都不同</li>
+                <li>60分钟计时，自动评分</li>
+                <li>支持手机、平板、电脑</li>
+            </ul>
+        </div>
+        
+        <!-- URL配置 -->
+        <div class="input-section">
+            <label for="examUrl">📍 考试链接 (可自定义)</label>
+            <input type="text" id="examUrl" placeholder="https://yourdomain.com/physics-exam-system/">
+        </div>
+        
+        <!-- 按钮组 -->
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="generateQRCode()">🔄 更新二维码</button>
+            <button class="btn btn-secondary" onclick="downloadQRCode()">⬇️ 下载二维码</button>
+        </div>
+        
+        <!-- 分享方式 -->
+        <div style="margin-top: 30px;">
+            <h3 style="color: #333; margin-bottom: 15px;">📱 分享方式</h3>
+            <div class="share-methods">
+                <div class="method-card" onclick="copyLink()">
+                    <div class="icon">🔗</div>
+                    <h4>方式1：复制链接</h4>
+                    <p>复制考试链接到微信群，学生点击直接进入</p>
+                </div>
+                
+                <div class="method-card" onclick="copyQRCode()">
+                    <div class="icon">📷</div>
+                    <h4>方式2：截图分享</h4>
+                    <p>截图二维码，分享到微信群让学生扫码</p>
+                </div>
+                
+                <div class="method-card" onclick="copyInstructions()">
+                    <div class="icon">📋</div>
+                    <h4>方式3：使用说明</h4>
+                    <p>复制完整的使用说明到微信群</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>💡 提示：建议使用方式2（二维码分享）获得最佳效果</p>
+        </div>
+    </div>
+    
+    <script>
+        // 初始URL
+        const defaultUrl = 'http://localhost:8000/physics-exam-system/';
+        
+        // 页面加载时生成二维码
+        window.addEventListener('load', function() {
+            document.getElementById('examUrl').value = localStorage.getItem('examUrl') || defaultUrl;
+            generateQRCode();
+        });
+        
+        // 生成二维码
+        function generateQRCode() {
+            const url = document.getElementById('examUrl').value.trim();
+            
+            if (!url) {
+                alert('请输入考试链接');
+                return;
+            }
+            
+            // 保存URL
+            localStorage.setItem('examUrl', url);
+            
+            // 清空旧二维码
+            document.getElementById('qrcode').innerHTML = '';
+            
+            // 生成新二维码
+            new QRCode(document.getElementById('qrcode'), {
+                text: url,
+                width: 250,
+                height: 250,
+                colorDark: '#667eea',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            showSuccessMsg('✅ 二维码已生成');
+        }
+        
+        // 下载二维码
+        function downloadQRCode() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (!canvas) {
+                alert('请先生成二维码');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            link.download = '物理考试二维码.png';
+            link.click();
+            
+            showSuccessMsg('✅ 二维码已下载');
+        }
+        
+        // 复制链接
+        function copyLink() {
+            const url = document.getElementById('examUrl').value;
+            const text = `🎯 物理在线考试\n\n点击链接进行物理考试：\n${url}\n\n⏱️ 60分钟计时 | 🏆 80分满分 | 📱 手机可用\n\n💡 随机组卷，每次都不同！`;
+            
+            copyToClipboard(text);
+            showSuccessMsg('✅ 考试链接已复制到剪贴板');
+        }
+        
+        // 复制二维码说明
+        function copyQRCode() {
+            const text = `📚 物理在线考试邀请\n\n请扫描二维码或点击链接进入考试：\n${document.getElementById('examUrl').value}\n\n【考试说明】\n✓ 自动计时60分钟\n✓ 包含160+道题目\n✓ 自动评分和反馈\n✓ 支持手机答题\n\n【题型分布】\n- 选择题：10题（30分）\n- 填空题：6题（15分）\n- 实验题：4题（32分）\n- 计算题：3题（15分）\n总计：80分\n\n💪 加油！`;
+            
+            copyToClipboard(text);
+            showSuccessMsg('✅ 二维码说明已复制');
+        }
+        
+        // 复制使用说明
+        function copyInstructions() {
+            const text = `📖 物理在线考试使用说明\n\n【如何参加】\n1. 点击或扫码进入考试系统\n2. 输入姓名、班级、学号登录\n3. 点击【开始考试】\n4. 60分钟内完成所有题目\n5. 自动评分并显示成绩\n\n【考试规则】\n- ⏱️ 总时间：60分钟\n- 🎯 总分数：80分\n- 📝 题型：选择、填空、实验、计算\n- 🔄 随机组卷：每人不同\n- 💾 自动保存：断网可续答\n\n【答题建议】\n1. 先做选择题（快速、低分值）\n2. 再做填空题（中等难度）\n3. 最后做实验和计算题（高分值）\n4. 剩余时间检查\n\n【查看成绩】\n- 考试结束后自动计分\n- 显示详细得分情况\n- 可导出成绩单\n- 可分享到微信\n\n祝各位考试顺利！💪`;
+            
+            copyToClipboard(text);
+            showSuccessMsg('✅ 使用说明已复制');
+        }
+        
+        // 复制到剪贴板
+        function copyToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).catch(err => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+        
+        // 备选复制方法
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-999999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {
+                alert('复制失败，请手动复制');
+            }
+            document.body.removeChild(textarea);
+        }
+        
+        // 显示成功提示
+        function showSuccessMsg(msg) {
+            const msgEl = document.getElementById('successMsg');
+            msgEl.textContent = msg;
+            msgEl.classList.add('show');
+            
+            setTimeout(() => {
+                msgEl.classList.remove('show');
+            }, 2000);
+        }
+        
+        // URL输入框回车生成
+        document.getElementById('examUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateQRCode();
+            }
+        });
+    </script>
+</body>
+</html>

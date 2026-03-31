@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物理考试成绩分享 - 初中物理在线考试系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .score-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .score-display {
+            font-size: 60px;
+            font-weight: bold;
+            color: #667eea;
+            line-height: 1;
+            margin: 10px 0;
+        }
+        
+        .score-max {
+            font-size: 24px;
+            color: #999;
+        }
+        
+        .grade {
+            font-size: 20px;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .info {
+            margin: 20px 0;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .info-value {
+            color: #666;
+        }
+        
+        .chart {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .chart-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .bar-chart {
+            margin: 10px 0;
+        }
+        
+        .bar-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .bar-label {
+            width: 80px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .bar {
+            flex: 1;
+            height: 24px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            margin: 0 10px;
+            position: relative;
+        }
+        
+        .bar-text {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .footer {
+            text-align: center;
+            color: #fff;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        
+        .button-group {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 0 10px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+        }
+        
+        .qrcode-container {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+        }
+        
+        #qrcode {
+            display: inline-block;
+        }
+        
+        .trophy {
+            font-size: 80px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 600px) {
+            .score-card {
+                padding: 20px;
+            }
+            
+            .score-display {
+                font-size: 48px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 成绩分享卡</h1>
+        
+        <div class="score-card">
+            <div class="header">
+                <div class="trophy" id="trophy">🎓</div>
+                <div class="score-display" id="score">0</div>
+                <div class="score-max">/ 80 分</div>
+                <div class="grade" id="grade">加载中...</div>
+            </div>
+            
+            <div class="info">
+                <div class="info-row">
+                    <div class="info-label">👤 姓名</div>
+                    <div class="info-value" id="name">加载中...</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">🏫 班级</div>
+                    <div class="info-value" id="class">加载中...</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">⏱️  用时</div>
+                    <div class="info-value" id="duration">加载中...</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">📅 日期</div>
+                    <div class="info-value" id="date">加载中...</div>
+                </div>
+            </div>
+            
+            <div class="chart">
+                <div class="chart-title">📊 各题型得分</div>
+                <div class="bar-chart">
+                    <div class="bar-item">
+                        <div class="bar-label">选择题</div>
+                        <div class="bar" id="choiceBar">
+                            <div class="bar-text" id="choiceText">0/30</div>
+                        </div>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar-label">填空题</div>
+                        <div class="bar" id="fillBar">
+                            <div class="bar-text" id="fillText">0/15</div>
+                        </div>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar-label">实验题</div>
+                        <div class="bar" id="expBar">
+                            <div class="bar-text" id="expText">0/32</div>
+                        </div>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar-label">计算题</div>
+                        <div class="bar" id="calcBar">
+                            <div class="bar-text" id="calcText">0/15</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button onclick="returnToExam()">📝 重新答题</button>
+            <button onclick="shareToWechat()">📱 分享到微信</button>
+        </div>
+        
+        <div class="qrcode-container" id="qrcodeContainer" style="display: none;">
+            <h3>📲 扫码分享</h3>
+            <div id="qrcode"></div>
+            <p style="color: #999; font-size: 12px; margin-top: 10px;">长按扫一扫，分享考试成绩</p>
+        </div>
+        
+        <div class="footer">
+            <p>💡 继续加油，下次考出更好成绩！</p>
+            <p style="margin-top: 10px;">初中物理在线考试系统</p>
+        </div>
+    </div>
+    
+    <!-- QRCode库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <script>
+        // 从URL获取分享数据
+        function getShareData() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                name: decodeURIComponent(params.get('name') || '学生'),
+                class: decodeURIComponent(params.get('class') || '班级'),
+                score: parseFloat(params.get('score') || 0),
+                duration: parseInt(params.get('duration') || 0),
+                choiceScore: parseFloat(params.get('choice') || 0),
+                fillScore: parseFloat(params.get('fill') || 0),
+                expScore: parseFloat(params.get('exp') || 0),
+                calcScore: parseFloat(params.get('calc') || 0),
+                timestamp: parseInt(params.get('ts') || Date.now())
+            };
+        }
+        
+        // 根据分数获取等级
+        function getGrade(score) {
+            if (score >= 85) return '🏆 优秀';
+            if (score >= 70) return '⭐ 良好';
+            if (score >= 60) return '👍 及格';
+            return '📚 需努力';
+        }
+        
+        // 根据等级获取表情
+        function getTrophy(score) {
+            if (score >= 85) return '🏆';
+            if (score >= 70) return '⭐';
+            if (score >= 60) return '👍';
+            return '📚';
+        }
+        
+        // 初始化页面
+        function init() {
+            const data = getShareData();
+            
+            // 更新页面内容
+            document.getElementById('score').textContent = data.score.toFixed(1);
+            document.getElementById('trophy').textContent = getTrophy(data.score);
+            document.getElementById('grade').textContent = getGrade(data.score);
+            document.getElementById('name').textContent = data.name;
+            document.getElementById('class').textContent = data.class;
+            document.getElementById('duration').textContent = data.duration + ' 分钟';
+            document.getElementById('date').textContent = new Date(data.timestamp).toLocaleDateString('zh-CN');
+            
+            // 更新图表
+            updateChart(data);
+        }
+        
+        function updateChart(data) {
+            const maxWidth = 300; // 最大宽度像素
+            
+            // 选择题
+            const choicePercent = (data.choiceScore / 30) * 100;
+            document.getElementById('choiceBar').style.width = (choicePercent * maxWidth / 100) + 'px';
+            document.getElementById('choiceText').textContent = data.choiceScore.toFixed(0) + '/30';
+            
+            // 填空题
+            const fillPercent = (data.fillScore / 15) * 100;
+            document.getElementById('fillBar').style.width = (fillPercent * maxWidth / 100) + 'px';
+            document.getElementById('fillText').textContent = data.fillScore.toFixed(0) + '/15';
+            
+            // 实验题
+            const expPercent = (data.expScore / 32) * 100;
+            document.getElementById('expBar').style.width = (expPercent * maxWidth / 100) + 'px';
+            document.getElementById('expText').textContent = data.expScore.toFixed(0) + '/32';
+            
+            // 计算题
+            const calcPercent = (data.calcScore / 15) * 100;
+            document.getElementById('calcBar').style.width = (calcPercent * maxWidth / 100) + 'px';
+            document.getElementById('calcText').textContent = data.calcScore.toFixed(0) + '/15';
+        }
+        
+        // 分享到微信
+        function shareToWechat() {
+            const data = getShareData();
+            const shareUrl = window.location.href;
+            const shareText = `我在物理考试中取得了${data.score.toFixed(0)}分！(${getGrade(data.score)}) 快来挑战我吧！`;
+            
+            // 复制分享链接
+            copyToClipboard(shareUrl);
+            alert('✅ 分享链接已复制！\n\n可以粘贴到微信分享');
+        }
+        
+        // 复制到剪贴板
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+        
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-999999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {
+                console.error('复制失败');
+            }
+            document.body.removeChild(textarea);
+        }
+        
+        // 返回考试
+        function returnToExam() {
+            window.location.href = 'index.html';
+        }
+        
+        // 页面加载完成
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

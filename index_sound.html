@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苏科版第一章 声现象 - 在线答题系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 900px; margin: 0 auto; }
+        
+        /* 登录页面 */
+        .login-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .login-box h1 {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .login-box .chapter {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+        
+        .chapter-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        /* 考试页面 */
+        .exam-box {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 25px;
+        }
+        
+        .exam-info {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .exam-info span {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .student-info {
+            background: #f3f4f6;
+            color: #333;
+        }
+        
+        .timer {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .timer.warning {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .question-card {
+            background: #f9fafb;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .question-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .question-type {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .type-choice { background: var(--info); }
+        .type-fill { background: var(--success); }
+        .type-experiment { background: var(--warning); }
+        .type-calc { background: var(--danger); }
+        
+        .question-num {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .question-score {
+            margin-left: auto;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .question-content {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        
+        .options { list-style: none; }
+        
+        .options li {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .options li:hover {
+            border-color: var(--primary);
+            background: #f0f9ff;
+        }
+        
+        .options li.selected {
+            border-color: var(--primary);
+            background: #e0e7ff;
+        }
+        
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .options li.selected .option-letter {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .fill-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .fill-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .exam-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .nav-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .nav-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 成绩页面 */
+        .result-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .result-header {
+            margin-bottom: 30px;
+        }
+        
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .result-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .result-score {
+            font-size: 60px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+        
+        .result-grade {
+            display: inline-block;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .grade-excellent { background: linear-gradient(135deg, #10b981, #059669); }
+        .grade-good { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .grade-pass { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .grade-fail { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .detail-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .detail-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .detail-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .score-breakdown {
+            background: #f9fafb;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .breakdown-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+        
+        .share-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .hidden { display: none !important; }
+        
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .exam-header { flex-direction: column; gap: 10px; }
+            .exam-info { flex-wrap: wrap; justify-content: center; }
+            .result-details { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 登录页面 -->
+        <div id="loginPage" class="login-box">
+            <div class="chapter-icon">🔊</div>
+            <h1>苏科版物理第一章</h1>
+            <p class="chapter">《声现象》在线答题系统</p>
+            
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="studentName" placeholder="请输入你的姓名">
+            </div>
+            
+            <div class="form-group">
+                <label>班级</label>
+                <input type="text" id="studentClass" placeholder="请输入班级，如：九年级(1)班">
+            </div>
+            
+            <button class="btn btn-primary" onclick="startExam()">
+                开始答题 (限时30分钟)
+            </button>
+            
+            <p style="margin-top: 20px; color: #666; font-size: 14px;">
+                📌 题目说明：选择题10道、填空题5道<br>
+                共80分，及格线60分
+            </p>
+        </div>
+        
+        <!-- 考试页面 -->
+        <div id="examPage" class="exam-box hidden">
+            <div class="exam-header">
+                <div class="exam-info">
+                    <span class="student-info">👤 <span id="displayName">学生</span></span>
+                    <span class="student-info">📚 <span id="displayClass">班级</span></span>
+                </div>
+                <span id="timer" class="timer">⏰ 30:00</span>
+            </div>
+            
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">◀ 上一题</button>
+                <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">下一题 ▶</button>
+            </div>
+            
+            <div id="questionContainer"></div>
+            
+            <div class="exam-footer">
+                <button class="btn btn-primary" onclick="submitExam()" style="width: auto; padding: 15px 40px;">
+                    提交试卷
+                </button>
+            </div>
+        </div>
+        
+        <!-- 成绩页面 -->
+        <div id="resultPage" class="result-box hidden">
+            <div class="result-header">
+                <div class="result-icon" id="resultIcon">🎉</div>
+                <h2 class="result-title" id="resultTitle">答题完成！</h2>
+            </div>
+            
+            <div class="result-score"><span id="finalScore">0</span> 分</div>
+            <div id="gradeTag" class="result-grade grade-good">优秀</div>
+            
+            <div class="result-details">
+                <div class="detail-item">
+                    <div class="detail-label">姓名</div>
+                    <div class="detail-value" id="resultName">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">班级</div>
+                    <div class="detail-value" id="resultClass">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">用时</div>
+                    <div class="detail-value" id="resultTime">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">正确率</div>
+                    <div class="detail-value" id="resultAccuracy">-</div>
+                </div>
+            </div>
+            
+            <div class="score-breakdown">
+                <div class="breakdown-title">📊 分题型得分</div>
+                <div class="breakdown-item">
+                    <span>选择题 (50分)</span>
+                    <span id="choiceScore">0分</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>填空题 (30分)</span>
+                    <span id="fillScore">0分</span>
+                </div>
+            </div>
+            
+            <div class="share-card">
+                <p style="margin-bottom: 15px;">📱 分享成绩到微信群</p>
+                <button class="btn btn-success" onclick="shareToWechat()">
+                    📋 复制成绩卡片
+                </button>
+            </div>
+            
+            <button class="btn btn-primary" onclick="restartExam()">
+                重新答题
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ============ 题库 ============
+        const questions = [
+            // 选择题 (每题5分，共50分)
+            {
+                type: 'choice',
+                num: 1,
+                score: 5,
+                content: '声音是由物体________产生的。（　　）',
+                options: ['A. 振动', 'B. 移动', 'C. 发热', 'D. 发光'],
+                answer: 'A'
+            },
+            {
+                type: 'choice',
+                num: 2,
+                score: 5,
+                content: '声音的传播需要________，以下不能传播声音的是________。（　　）',
+                options: ['A. 空气、钢铁', 'B. 真空、钢铁', 'C. 介质、空气', 'D. 真空、空气'],
+                answer: 'D'
+            },
+            {
+                type: 'choice',
+                num: 3,
+                score: 5,
+                content: '声音在15℃的空气中传播速度是________m/s。（　　）',
+                options: ['A. 340', 'B. 300', 'C. 400', 'D. 520'],
+                answer: 'A'
+            },
+            {
+                type: 'choice',
+                num: 4,
+                score: 5,
+                content: '音调是指声音的________，它由发声体振动的________决定。（　　）',
+                options: ['A. 高低、频率', 'B. 强弱、振幅', 'C. 高低、振幅', 'D. 强弱、频率'],
+                answer: 'A'
+            },
+            {
+                type: 'choice',
+                num: 5,
+                score: 5,
+                content: '响度是指声音的________，它与发声体的________有关。（　　）',
+                options: ['A. 高低、频率', 'B. 强弱、振幅', 'C. 高低、振幅', 'D. 强弱、频率'],
+                answer: 'B'
+            },
+            {
+                type: 'choice',
+                num: 6,
+                score: 5,
+                content: '音色是指声音的________，它由发声体的________决定。（　　）',
+                options: ['A. 高低、材料', 'B. 特色、材料和结构', 'C. 强弱、材料', 'D. 特色、频率'],
+                answer: 'B'
+            },
+            {
+                type: 'choice',
+                num: 7,
+                score: 5,
+                content: '从物理学角度，噪声是指________的声音。（　　）',
+                options: ['A. 难听刺耳', 'B. 影响人正常休息', 'C. 发声体做无规则振动产生', 'D. 超过80分贝'],
+                answer: 'C'
+            },
+            {
+                type: 'choice',
+                num: 8,
+                score: 5,
+                content: '控制噪声的三种途径是：________、________、________。（　　）',
+                options: ['A. 消声、隔声、吸声', 'B. 消声、防声、隔音', 'C. 防声、隔声、消声', 'D. 吸声、隔声、防声'],
+                answer: 'A'
+            },
+            {
+                type: 'choice',
+                num: 9,
+                score: 5,
+                content: '超声波是指频率________Hz的声音。（　　）',
+                options: ['A. 高于20000', 'B. 低于20', 'C. 在20-20000之间', 'D. 等于20000'],
+                answer: 'A'
+            },
+            {
+                type: 'choice',
+                num: 10,
+                score: 5,
+                content: '声音可以传递________和________。（　　）',
+                options: ['A. 信息、能量', 'B. 信息、图像', 'C. 能量、物质', 'D. 信息、实物'],
+                answer: 'A'
+            },
+            
+            // 填空题 (每题6分，共30分)
+            {
+                type: 'fill',
+                num: 11,
+                score: 6,
+                content: '声音的产生条件：一切发声的物体都在________，停止________，发声也停止。',
+                answer: '振动'
+            },
+            {
+                type: 'fill',
+                num: 12,
+                score: 6,
+                content: '声音的传播：声音以________的形式向外传播，声音在真空中________传播（填"能"或"不能"）。',
+                answer: '波'
+            },
+            {
+                type: 'fill',
+                num: 13,
+                score: 6,
+                content: '声速：声音在15℃空气中的传播速度是________m/s，声音在固体中传播比液体________（填"快"或"慢"）。',
+                answer: '340'
+            },
+            {
+                type: 'fill',
+                num: 14,
+                score: 6,
+                content: '声音的三要素：音调指声音的________，由振动________决定；响度指声音的________，由振动________决定。',
+                answer: '高低'
+            },
+            {
+                type: 'fill',
+                num: 15,
+                score: 6,
+                content: '噪声等级：用________单位表示，________dB是人们正常学习的最大噪声。',
+                answer: '分贝'
+            }
+        ];
+
+        // ============ 状态变量 ============
+        let currentQuestion = 0;
+        let answers = {};
+        let startTime = null;
+        let timerInterval = null;
+        let totalTime = 30 * 60; // 30分钟
+
+        // ============ 登录 ============
+        function startExam() {
+            const name = document.getElementById('studentName').value.trim();
+            const className = document.getElementById('studentClass').value.trim();
+            
+            if (!name) {
+                alert('请输入姓名！');
+                return;
+            }
+            if (!className) {
+                alert('请输入班级！');
+                return;
+            }
+            
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('displayClass').textContent = className;
+            
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('examPage').classList.remove('hidden');
+            
+            startTime = Date.now();
+            startTimer();
+            renderQuestion();
+        }
+
+        // ============ 计时器 ============
+        function startTimer() {
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const remaining = Math.max(0, totalTime - elapsed);
+            
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+            
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = `⏰ ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (remaining <= 300) { // 5分钟警告
+                timerEl.classList.add('warning');
+            }
+            
+            if (remaining <= 0) {
+                clearInterval(timerInterval);
+                submitExam();
+            }
+        }
+
+        // ============ 渲染题目 ============
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            const container = document.getElementById('questionContainer');
+            
+            let html = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <span class="question-type ${q.type === 'choice' ? 'type-choice' : 'type-fill'}">
+                            ${q.type === 'choice' ? '选择题' : '填空题'}
+                        </span>
+                        <span class="question-num">第 ${q.num} 题</span>
+                        <span class="question-score">${q.score} 分</span>
+                    </div>
+                    <div class="question-content">${q.content}</div>
+            `;
+            
+            if (q.type === 'choice') {
+                html += '<ul class="options">';
+                q.options.forEach((opt, i) => {
+                    const letter = String.fromCharCode(65 + i);
+                    const selected = answers[q.num] === letter ? 'selected' : '';
+                    html += `
+                        <li class="${selected}" onclick="selectOption('${letter}')">
+                            <span class="option-letter">${letter}</span>
+                            <span>${opt}</span>
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            } else {
+                html += `
+                    <input type="text" class="fill-input" id="fillAnswer" 
+                           placeholder="请在此填写答案" 
+                           value="${answers[q.num] || ''}"
+                           oninput="saveFillAnswer(this.value)">
+                `;
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+            
+            // 更新进度
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // 更新按钮
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').textContent = 
+                currentQuestion === questions.length - 1 ? '✅ 完成' : '下一题 ▶';
+        }
+
+        // ============ 选择题答案 ============
+        function selectOption(letter) {
+            answers[questions[currentQuestion].num] = letter;
+            renderQuestion();
+            saveProgress();
+        }
+
+        // ============ 填空题答案 ============
+        function saveFillAnswer(value) {
+            answers[questions[currentQuestion].num] = value.trim();
+            saveProgress();
+        }
+
+        // ============ 导航 ============
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            }
+        }
+
+        // ============ 保存进度 ============
+        function saveProgress() {
+            const data = {
+                name: document.getElementById('displayName').textContent,
+                className: document.getElementById('displayClass').textContent,
+                answers: answers,
+                currentQuestion: currentQuestion,
+                startTime: startTime
+            };
+            localStorage.setItem('sound_exam_progress', JSON.stringify(data));
+        }
+
+        // ============ 提交试卷 ============
+        function submitExam() {
+            if (!confirm('确定要提交试卷吗？提交后无法修改答案！')) return;
+            
+            clearInterval(timerInterval);
+            
+            // 计算成绩
+            let totalScore = 0;
+            let choiceScore = 0;
+            let fillScore = 0;
+            let correctCount = 0;
+            
+            questions.forEach(q => {
+                const userAnswer = answers[q.num] || '';
+                let isCorrect = false;
+                
+                if (q.type === 'choice') {
+                    if (userAnswer === q.answer) {
+                        isCorrect = true;
+                        choiceScore += q.score;
+                    }
+                } else {
+                    // 填空题：宽松匹配
+                    if (userAnswer.includes(q.answer) || q.answer.includes(userAnswer)) {
+                        isCorrect = true;
+                        fillScore += q.score;
+                    }
+                }
+                
+                if (isCorrect) {
+                    correctCount++;
+                    totalScore += q.score;
+                }
+            });
+            
+            // 显示成绩
+            const accuracy = Math.round((correctCount / questions.length) * 100);
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            
+            // 等级判断
+            let grade, gradeClass, resultIcon, resultTitle;
+            if (totalScore >= 72) {
+                grade = '优秀'; gradeClass = 'grade-excellent'; resultIcon = '🏆';
+                resultTitle = '太棒了！满分节奏！';
+            } else if (totalScore >= 64) {
+                grade = '良好'; gradeClass = 'grade-good'; resultIcon = '🎉';
+                resultTitle = '做得不错！继续保持！';
+            } else if (totalScore >= 48) {
+                grade = '及格'; gradeClass = 'grade-pass'; resultIcon = '💪';
+                resultTitle = '及格啦！再接再厉！';
+            } else {
+                grade = '不及格'; gradeClass = 'grade-fail'; resultIcon = '📚';
+                resultTitle = '需要加油！复习后再来！';
+            }
+            
+            document.getElementById('resultPage').classList.remove('hidden');
+            document.getElementById('examPage').classList.add('hidden');
+            
+            document.getElementById('resultIcon').textContent = resultIcon;
+            document.getElementById('resultTitle').textContent = resultTitle;
+            document.getElementById('finalScore').textContent = totalScore;
+            document.getElementById('gradeTag').textContent = grade;
+            document.getElementById('gradeTag').className = 'result-grade ' + gradeClass;
+            
+            document.getElementById('resultName').textContent = document.getElementById('displayName').textContent;
+            document.getElementById('resultClass').textContent = document.getElementById('displayClass').textContent;
+            document.getElementById('resultTime').textContent = `${minutes}分${seconds}秒`;
+            document.getElementById('resultAccuracy').textContent = `${accuracy}%`;
+            
+            document.getElementById('choiceScore').textContent = `${choiceScore}分`;
+            document.getElementById('fillScore').textContent = `${fillScore}分`;
+            
+            // 清除进度
+            localStorage.removeItem('sound_exam_progress');
+            
+            // 保存成绩到历史
+            saveResult({
+                name: document.getElementById('displayName').textContent,
+                className: document.getElementById('displayClass').textContent,
+                score: totalScore,
+                grade: grade,
+                time: `${minutes}分${seconds}秒`,
+                accuracy: accuracy + '%'
+            });
+        }
+
+        // ============ 保存成绩 ============
+        function saveResult(result) {
+            let history = JSON.parse(localStorage.getItem('sound_exam_results') || '[]');
+            result.date = new Date().toLocaleString();
+            history.push(result);
+            localStorage.setItem('sound_exam_results', JSON.stringify(history));
+        }
+
+        // ============ 分享到微信 ============
+        function shareToWechat() {
+            const name = document.getElementById('resultName').textContent;
+            const score = document.getElementById('finalScore').textContent;
+            const grade = document.getElementById('gradeTag').textContent;
+            const accuracy = document.getElementById('resultAccuracy').textContent;
+            const time = document.getElementById('resultTime').textContent;
+            
+            const card = `🔊 苏科版物理第一章《声现象》答题成绩
+
+👤 ${name}
+📊 成绩：${score}分 (${grade})
+✅ 正确率：${accuracy}
+⏱️ 用时：${time}
+
+#物理 #声现象 #学习打卡`;
+
+            navigator.clipboard.writeText(card).then(() => {
+                alert('✅ 成绩卡片已复制到剪贴板！\n\n打开微信，粘贴分享到群！');
+            }).catch(() => {
+                alert('复制失败，请手动复制：\n\n' + card);
+            });
+        }
+
+        // ============ 重新答题 ============
+        function restartExam() {
+            if (confirm('确定要重新开始吗？')) {
+                localStorage.removeItem('sound_exam_progress');
+                location.reload();
+            }
+        }
+
+        // ============ 页面加载 ============
+        window.onload = function() {
+            // 检查是否有未完成的答题
+            const saved = localStorage.getItem('sound_exam_progress');
+            if (saved) {
+                const data = JSON.parse(saved);
+                if (confirm(`检测到未完成的答题记录\n姓名：${data.name}\n是否继续？`)) {
+                    document.getElementById('studentName').value = data.name;
+                    document.getElementById('studentClass').value = data.className;
+                    startExam();
+                    answers = data.answers;
+                    currentQuestion = data.currentQuestion;
+                    renderQuestion();
+                }
+            }
+        };
+    </script>
+</body>
+</html>

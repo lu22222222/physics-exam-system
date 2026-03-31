@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>初中物理在线考试系统 - 学生端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .login-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="password"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .timer {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        .question-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .question-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .question-score {
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        
+        .tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .options {
+            margin-top: 15px;
+        }
+        
+        .option {
+            display: block;
+            margin: 10px 0;
+            padding: 12px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 10px;
+        }
+        
+        .answer-blank {
+            display: inline-block;
+            border-bottom: 2px solid #333;
+            min-width: 100px;
+            padding: 0 10px;
+            margin: 0 5px;
+            font-weight: bold;
+        }
+        
+        textarea {
+            min-height: 150px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        
+        .question-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: block;
+            cursor: pointer;
+        }
+        
+        .result {
+            display: none;
+        }
+        
+        .result.active {
+            display: block;
+        }
+        
+        .score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .score-number {
+            font-size: 72px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .question-result {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ccc;
+        }
+        
+        .question-result.correct {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+        
+        .question-result.wrong {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        
+        .correct-answer {
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        #login { display: block; }
+        #quiz { display: none; }
+        #result { display: none; }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .question {
+                padding: 15px;
+            }
+            
+            .score-number {
+                font-size: 48px;
+            }
+        }
+        
+        .teacher-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .teacher-link a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .teacher-link a:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 初中物理在线考试系统</h1>
+        
+        <!-- 登录页面 -->
+        <div id="login" class="card login-form">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #333;">学生登录</h2>
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="name" placeholder="请输入姓名">
+            </div>
+            <div class="form-group">
+                <label>班级</label>
+                <input type="text" id="class" placeholder="请输入班级">
+            </div>
+            <div class="form-group">
+                <label>学号</label>
+                <input type="number" id="id" placeholder="请输入学号">
+            </div>
+            <button onclick="startQuiz()">开始答题</button>
+            
+            <div class="teacher-link">
+                <a href="teacher.html">👨‍🏫 教师管理后台</a>
+            </div>
+        </div>
+        
+        <!-- 答题页面 -->
+        <div id="quiz">
+            <div class="timer">
+                ⏱️ 剩余时间：<span id="countdown">60:00</span>
+            </div>
+            
+            <div id="questions"></div>
+            
+            <div class="card">
+                <button onclick="submitQuiz()">提交答案</button>
+            </div>
+        </div>
+        
+        <!-- 结果页面 -->
+        <div id="result" class="result">
+            <div class="score-card">
+                <h2>🎯 答题结果</h2>
+                <div class="score-number" id="finalScore">0</div>
+                <p id="studentInfo"></p>
+                <p id="examTime"></p>
+            </div>
+            
+            <div class="card">
+                <button onclick="exportScore()">📄 导出成绩单</button>
+                <button onclick="shareToWechat()" style="background-color: #07c160; color: white; margin-left: 10px;">📱 分享到微信</button>
+                <button class="secondary" onclick="restartQuiz()" style="margin-top: 10px;">重新答题</button>
+            </div>
+            
+            <div id="resultDetails"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 加载题目配置（从服务器或本地JSON文件）
+        let questions = {};
+        let studentInfo = { name: "", class: "", id: "" };
+        let timer = null;
+        let timeLeft = 3600; // 60分钟
+        let userAnswers = {};
+        let examStartTime = null;
+        let examEndTime = null;
+        
+        // 加载题目
+        async function loadQuestions() {
+            try {
+                const response = await fetch('questions.json');
+                const allQuestions = await response.json();
+                // 随机组卷
+                questions = randomizeQuestions(allQuestions);
+            } catch (e) {
+                console.error('加载题目失败，使用默认题目');
+                // 使用内嵌题目并随机
+                const defaultQuestions = getDefaultQuestions();
+                questions = randomizeQuestions(defaultQuestions);
+            }
+        }
+        
+        // 随机组卷函数
+        function randomizeQuestions(allQuestions) {
+            // 从后台加载设置
+            const savedSettings = localStorage.getItem('physics_exam_settings');
+            const settings = savedSettings ? JSON.parse(savedSettings) : {
+                randomizeQuestions: true,
+                randomizeOptions: true,
+                choiceCount: 10,
+                fillCount: 6,
+                experimentCount: 4,
+                calculationCount: 3
+            };
+            
+            // 如果不启用随机组卷，直接返回原题
+            if (!settings.randomizeQuestions) {
+                return {
+                    choice: allQuestions.choice,
+                    fill: allQuestions.fill,
+                    experiment: allQuestions.experiment,
+                    calculation: allQuestions.calculation
+                };
+            }
+            
+            // Fisher-Yates 洗牌算法
+            function shuffle(array) {
+                const arr = [...array];
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+            
+            // 选择题：从题库中随机抽取指定数量
+            const choiceCount = settings.choiceCount || 10;
+            const choiceQuestions = shuffle(allQuestions.choice).slice(0, Math.min(choiceCount, allQuestions.choice.length));
+            
+            // 填空题：从题库中随机抽取指定数量
+            const fillCount = settings.fillCount || 6;
+            const fillQuestions = shuffle(allQuestions.fill).slice(0, Math.min(fillCount, allQuestions.fill.length));
+            
+            // 实验题：从题库中随机抽取指定数量
+            const experimentCount = settings.experimentCount || 4;
+            const experimentQuestions = shuffle(allQuestions.experiment).slice(0, Math.min(experimentCount, allQuestions.experiment.length));
+            
+            // 计算题：从题库中随机抽取指定数量
+            const calculationCount = settings.calculationCount || 3;
+            const calculationQuestions = shuffle(allQuestions.calculation).slice(0, Math.min(calculationCount, allQuestions.calculation.length));
+            
+            // 重新编号（从1开始）
+            choiceQuestions.forEach((q, i) => q.displayId = i + 1);
+            fillQuestions.forEach((q, i) => q.displayId = i + 1);
+            experimentQuestions.forEach((q, i) => q.displayId = i + 1);
+            calculationQuestions.forEach((q, i) => q.displayId = i + 1);
+            
+            // 打乱选项顺序（选择题）- 如果启用选项随机
+            if (settings.randomizeOptions) {
+                choiceQuestions.forEach(q => {
+                    if (q.options) {
+                        const originalOptions = [...q.options];
+                        const optionIndices = shuffle([0, 1, 2, 3]);
+                        q.shuffledOptions = optionIndices.map(i => originalOptions[i]);
+                        q.shuffledAnswer = optionIndices.indexOf(q.answer);
+                    }
+                });
+            }
+            
+            return {
+                choice: choiceQuestions,
+                fill: fillQuestions,
+                experiment: experimentQuestions,
+                calculation: calculationQuestions
+            };
+        }
+        
+        // 默认题目数据
+        function getDefaultQuestions() {
+            return {
+                choice: [
+                    { id: 1, question: "关于声音的传播，下列说法正确的是：", options: ["声音只能在空气中传播", "声音可以在固体、液体、气体中传播", "真空也能传声", "声音传播不需要介质"], answer: 1, score: 3, tag: "八年级第1章 - 声现象" },
+                    { id: 2, question: "下列现象中，属于光的折射的是：", options: ["水中倒影", "小孔成像", "筷子插入水中变弯", "影子"], answer: 2, score: 3, tag: "八年级第2章 - 光现象" },
+                    { id: 3, question: "凸透镜成像规律中，当物体在二倍焦距以外时，成的像是：", options: ["倒立放大的实像", "倒立缩小的实像", "正立放大的虚像", "正立缩小的虚像"], answer: 1, score: 3, tag: "八年级第3章 - 透镜及其应用" },
+                    { id: 4, question: "下列物态变化中，属于吸热过程的是：", options: ["液化", "凝固", "熔化", "凝华"], answer: 2, score: 3, tag: "八年级第4章 - 物态变化" },
+                    { id: 5, question: "关于电流和电路，下列说法正确的是：", options: ["电流方向从负极流向正极", "电路中只要有电源就一定有电流", "绝缘体在任何情况下都不能导电", "金属导体中自由电子定向移动形成电流"], answer: 3, score: 3, tag: "八年级第5章 - 电流和电路" },
+                    { id: 6, question: "电阻是导体本身的一种性质，它的大小与下列因素无关的是：", options: ["导体的材料", "导体的长度", "导体的横截面积", "导体两端的电压"], answer: 3, score: 3, tag: "八年级第6章 - 电压电阻" },
+                    { id: 7, question: "根据欧姆定律 I = U/R，下列说法正确的是：", options: ["导体的电阻与电压成正比", "导体的电阻与电流成反比", "电阻是导体本身的性质，与电压、电流无关", "当电压为0时，电阻为0"], answer: 2, score: 3, tag: "八年级第7章 - 欧姆定律" },
+                    { id: 8, question: "关于电功率，下列说法正确的是：", options: ["电功率表示电流做功的多少", "电功率表示电流做功的快慢", "电功率的单位是焦耳", "电功率越大，做功越少"], answer: 1, score: 3, tag: "八年级第8章 - 电功率" },
+                    { id: 9, question: "关于磁现象，下列说法正确的是：", options: ["磁体周围没有磁场", "磁感线是真实存在的曲线", "磁体间的作用是通过磁场发生的", "地磁北极在地理南极附近"], answer: 2, score: 3, tag: "八年级第9章 - 电与磁" },
+                    { id: 10, question: "发电机的工作原理是：", options: ["电流的磁效应", "电磁感应现象", "磁场对通电导线的作用", "热效应"], answer: 1, score: 3, tag: "八年级第10章 - 电动机与发电机" },
+                    { id: 11, question: "关于质量，下列说法正确的是：", options: ["物体位置改变，质量改变", "物体状态改变，质量改变", "物体温度升高，质量增大", "质量是物体本身的一种属性，不随形状、状态、位置改变"], answer: 3, score: 3, tag: "九年级第11章 - 多彩的物质世界" },
+                    { id: 12, question: "关于惯性，下列说法正确的是：", options: ["物体运动速度越大，惯性越大", "物体静止时没有惯性", "物体质量越大，惯性越大", "只有受力物体才有惯性"], answer: 2, score: 3, tag: "九年级第12章 - 运动和力" },
+                    { id: 13, question: "关于浮力，下列说法正确的是：", options: ["浮力方向总是竖直向上", "物体浸没得越深，浮力越大", "物体密度越大，浮力越大", "漂浮的物体不受浮力"], answer: 0, score: 3, tag: "九年级第14章 - 压强和浮力" },
+                    { id: 14, question: "关于杠杆，下列说法正确的是：", options: ["杠杆一定是直的", "动力臂大于阻力臂时费力", "动力臂小于阻力臂时省力", "天平是等臂杠杆"], answer: 3, score: 3, tag: "九年级第13章 - 力和机械" },
+                    { id: 15, question: "关于家庭电路，下列说法正确的是：", options: ["开关接在零线和用电器之间", "螺丝口灯泡的螺旋套接在零线上", "使用测电笔时，手不能接触笔尾金属体", "家庭电路电压为220V"], answer: 3, score: 3, tag: "九年级第15章 - 电功和电功率" },
+                    { id: 16, question: "关于电磁波，下列说法正确的是：", options: ["电磁波不能在真空中传播", "电磁波的传播速度是3×10⁸ m/s", "频率越高的电磁波波长越长", "电磁波只有可见光"], answer: 1, score: 3, tag: "九年级第16章 - 电磁转换" },
+                    { id: 17, question: "下列能源中，属于可再生能源的是：", options: ["煤炭", "石油", "天然气", "太阳能"], answer: 3, score: 3, tag: "九年级第18章 - 能源与可持续发展" },
+                    { id: 18, question: "关于液体压强，下列说法正确的是：", options: ["液体压强只与液体深度有关", "液体压强方向总是竖直向下", "液体压强随深度增加而增大", "液体压强与液体密度无关"], answer: 2, score: 3, tag: "九年级第14章 - 压强和浮力" }
+                ],
+                fill: [
+                    { id: 1, question: "声音在15℃空气中的传播速度约为 <span class='answer-blank'></span> m/s。", answer: "340", score: 2.5, tag: "八年级第1章" },
+                    { id: 2, question: "光在真空中的传播速度为 <span class='answer-blank'></span> km/s。", answer: "3×10⁵", score: 2.5, tag: "八年级第2章" },
+                    { id: 3, question: "水沸腾时的特点是继续吸热，温度 <span class='answer-blank'></span>。", answer: "保持不变", score: 2.5, tag: "八年级第4章" },
+                    { id: 4, question: "串联电路中电流 <span class='answer-blank'></span>，电压 <span class='answer-blank'></span>。", answer: "处处相等;按比例分配", score: 5, blanks: 2, tag: "八年级第5、6章" },
+                    { id: 5, question: "物体重力与质量的关系式是 <span class='answer-blank'></span>，其中g = <span class='answer-blank'></span> N/kg。", answer: "G=mg;9.8", score: 5, blanks: 2, tag: "九年级第12章" },
+                    { id: 6, question: "浮力的计算公式是 <span class='answer-blank'></span>，其中ρ液是液体的 <span class='answer-blank'></span>。", answer: "F浮=ρ液gV排;密度", score: 5, blanks: 2, tag: "九年级第14章" }
+                ],
+                experiment: [
+                    {
+                        id: 1,
+                        title: "实验一：测量小灯泡的电功率",
+                        questions: [
+                            { q: "实验原理是：", a: "P = UI", score: 2 },
+                            { q: "需要测量的物理量有：", a: "电压、电流", score: 2 },
+                            { q: "滑动变阻器的作用是：", a: "改变灯泡两端电压，保护电路", score: 2 },
+                            { q: "灯泡实际功率与额定功率的关系是：", a: "U实=U额时P实=P额；U实>U额时P实>P额；U实<U额时P实<P额", score: 2 }
+                        ],
+                        tag: "八年级第8章",
+                        totalScore: 8
+                    },
+                    {
+                        id: 2,
+                        title: "实验二：探究影响摩擦力大小的因素",
+                        questions: [
+                            { q: "实验方法采用：", a: "控制变量法", score: 2 },
+                            { q: "用弹簧测力计水平拉动木块时，要使木块做匀速直线运动，此时摩擦力 =", a: "拉力", score: 2 },
+                            { q: "摩擦力大小与接触面粗糙程度的关系是：", a: "接触面越粗糙，摩擦力越大", score: 2 },
+                            { q: "摩擦力大小与压力大小的关系是：", a: "压力越大，摩擦力越大", score: 2 }
+                        ],
+                        tag: "九年级第13章",
+                        totalScore: 8
+                    },
+                    {
+                        id: 3,
+                        title: "实验三：验证阿基米德原理",
+                        questions: [
+                            { q: "阿基米德原理的内容是：", a: "浸在液体中的物体所受浮力等于它排开的液体所受的重力", score: 2 },
+                            { q: "实验中需要测量的物理量有（至少3个）：", a: "物体在空气中重力、物体浸没时弹簧测力计示数、排开液体重力", score: 2 },
+                            { q: "表达式为：", a: "F浮 = G排", score: 2 },
+                            { q: "影响浮力大小的因素有：", a: "液体密度、排开液体体积", score: 2 }
+                        ],
+                        tag: "九年级第14章",
+                        totalScore: 8
+                    },
+                    {
+                        id: 4,
+                        title: "实验四：探究杠杆平衡条件",
+                        questions: [
+                            { q: "杠杆平衡的条件是：", a: "动力×动力臂 = 阻力×阻力臂 或 F₁l₁ = F₂l₂", score: 2 },
+                            { q: "实验前调节杠杆在水平位置平衡的目的是：", a: "便于测量力臂", score: 2 },
+                            { q: "动力臂是指：", a: "支点到动力作用线的距离", score: 2 },
+                            { q: "当F₁l₁ > F₂l₂时，杠杆是：", a: "省力杠杆", score: 2 }
+                        ],
+                        tag: "九年级第13章",
+                        totalScore: 8
+                    }
+                ],
+                calculation: [
+                    {
+                        id: 1,
+                        question: "一个金属块的质量为 54g，体积为 20cm³，求：\n(1) 该金属的密度\n(2) 若截去一半，剩余部分的密度",
+                        answer: "解：\n(1) ρ = m/V = 54g/20cm³ = 2.7g/cm³\n答：该金属的密度为 2.7g/cm³\n\n(2) 密度是物质的一种属性，不随质量、体积改变，所以截去一半后密度仍为 2.7g/cm³\n答：剩余部分的密度为 2.7g/cm³",
+                        score: 5,
+                        tag: "九年级第11章 - 质量与密度"
+                    },
+                    {
+                        id: 2,
+                        question: "一个重为 500N 的物体放在水平地面上，它与地面的接触面积为 0.1m²，求：\n(1) 物体对地面的压强\n(2) 若用 200N 的力竖直向上提物体，物体对地面的压强",
+                        answer: "解：\n(1) p = F/S = 500N/0.1m² = 5000Pa\n答：物体对地面的压强为 5000Pa\n\n(2) F' = G - F提 = 500N - 200N = 300N\np' = F'/S = 300N/0.1m² = 3000Pa\n答：此时物体对地面的压强为 3000Pa",
+                        score: 5,
+                        tag: "九年级第14章 - 压强"
+                    },
+                    {
+                        id: 3,
+                        question: "一个电阻为 10Ω 的电阻两端电压为 12V，通电 30s，求：\n(1) 通过电阻的电流\n(2) 电阻消耗的电能\n(3) 电阻消耗的电功率",
+                        answer: "解：\n(1) I = U/R = 12V/10Ω = 1.2A\n答：通过电阻的电流为 1.2A\n\n(2) W = UIt = 12V × 1.2A × 30s = 432J\n答：电阻消耗的电能为 432J\n\n(3) P = UI = 12V × 1.2A = 14.4W\n答：电阻消耗的电功率为 14.4W",
+                        score: 5,
+                        tag: "八年级第8章 - 电功率"
+                    }
+                ]
+            };
+        }
+        
+        // 加载本地存储的答案
+        function loadAnswers() {
+            const saved = localStorage.getItem('physics_exam_answers');
+            if (saved) {
+                userAnswers = JSON.parse(saved);
+                const savedStudent = localStorage.getItem('physics_exam_student');
+                if (savedStudent) {
+                    studentInfo = JSON.parse(savedStudent);
+                    document.getElementById('name').value = studentInfo.name;
+                    document.getElementById('class').value = studentInfo.class;
+                    document.getElementById('id').value = studentInfo.id;
+                }
+            }
+        }
+        
+        // 保存答案到本地存储
+        function saveAnswers() {
+            localStorage.setItem('physics_exam_answers', JSON.stringify(userAnswers));
+            localStorage.setItem('physics_exam_student', JSON.stringify(studentInfo));
+        }
+        
+        // 开始答题
+        async function startQuiz() {
+            const name = document.getElementById('name').value.trim();
+            const className = document.getElementById('class').value.trim();
+            const id = document.getElementById('id').value.trim();
+            
+            if (!name || !className || !id) {
+                alert('请填写完整信息！');
+                return;
+            }
+            
+            studentInfo = { name, class: className, id };
+            examStartTime = new Date();
+            saveAnswers();
+            
+            document.getElementById('login').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+            
+            await loadQuestions();
+            renderQuestions();
+            startTimer();
+            loadAnswers();
+        }
+        
+        // 渲染题目
+        function renderQuestions() {
+            const container = document.getElementById('questions');
+            let html = '';
+            
+            // 选择题
+            html += '<div class="question-section"><div class="section-title">选择题（10题，30分）</div>';
+            questions.choice.slice(0, 10).forEach((q, index) => {
+                const options = q.shuffledOptions || q.options;
+                const correctAnswer = q.shuffledAnswer !== undefined ? q.shuffledAnswer : q.answer;
+                html += `
+                    <div class="question">
+                        <div class="tag">${q.tag}</div>
+                        <div class="question-title">
+                            ${index + 1}. ${q.question}
+                            <span class="question-score">${q.score}分</span>
+                        </div>
+                        ${q.image ? `<img src="${q.image}" alt="题目图片" class="question-image" onclick="window.open('${q.image}')">` : ''}
+                        <div class="options">
+                            ${options.map((opt, i) => `
+                                <label class="option">
+                                    <input type="radio" name="choice_${q.id}" value="${i}" 
+                                           onchange="saveChoiceAnswer(${q.id}, ${i}, ${correctAnswer})" 
+                                           ${userAnswers['choice_' + q.id] == i ? 'checked' : ''}>
+                                    ${String.fromCharCode(65 + i)}. ${opt}
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            // 填空题
+            html += '<div class="question-section"><div class="section-title">填空题（6题，15分）</div>';
+            questions.fill.forEach((q, index) => {
+                html += `
+                    <div class="question">
+                        <div class="tag">${q.tag}</div>
+                        <div class="question-title">
+                            ${index + 1}. ${q.question.replace(/<span class='answer-blank'><\/span>/g, 
+                                () => `<input type="text" class="blank-input" data-qid="${q.id}" 
+                                        onchange="saveFillAnswer(${q.id}, this)" 
+                                        value="${userAnswers['fill_' + q.id] || ''}" placeholder="请输入答案">`)}
+                            <span class="question-score">${q.score}分</span>
+                        </div>
+                        ${q.image ? `<img src="${q.image}" alt="题目图片" class="question-image" onclick="window.open('${q.image}')">` : ''}
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            // 实验题
+            html += '<div class="question-section"><div class="section-title">实验题（4题，32分）</div>';
+            questions.experiment.forEach((exp, expIndex) => {
+                html += `
+                    <div class="question">
+                        <div class="tag">${exp.tag}</div>
+                        <div class="question-title" style="margin-bottom: 20px;">
+                            <strong>${exp.title}</strong>
+                            <span class="question-score">${exp.totalScore}分</span>
+                        </div>
+                        ${exp.image ? `<img src="${exp.image}" alt="题目图片" class="question-image" onclick="window.open('${exp.image}')">` : ''}
+                        ${exp.questions.map((q, qIndex) => `
+                            <div style="margin-bottom: 15px; padding-left: 10px;">
+                                <div style="font-weight: bold; margin-bottom: 8px;">
+                                    (${qIndex + 1}) ${q.q} <span class="question-score">${q.score}分</span>
+                                </div>
+                                <textarea placeholder="请输入答案" onchange="saveExperimentAnswer(${exp.id}, ${qIndex}, this)"
+                                          style="min-height: 80px;">${userAnswers['exp_' + exp.id + '_' + qIndex] || ''}</textarea>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            // 计算题
+            html += '<div class="question-section"><div class="section-title">计算题（3题，15分）</div>';
+            questions.calculation.forEach((q, index) => {
+                html += `
+                    <div class="question">
+                        <div class="tag">${q.tag}</div>
+                        <div class="question-title">
+                            ${index + 1}. ${q.question.replace(/\n/g, '<br>')}
+                            <span class="question-score">${q.score}分</span>
+                        </div>
+                        ${q.image ? `<img src="${q.image}" alt="题目图片" class="question-image" onclick="window.open('${q.image}')">` : ''}
+                        <textarea placeholder="请输入完整的解题过程（必须写：解、公式、代入数据、答）" 
+                                  style="min-height: 200px;"
+                                  onchange="saveCalcAnswer(${q.id}, this)">${userAnswers['calc_' + q.id] || ''}</textarea>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+        
+        // 保存选择题答案
+        function saveChoiceAnswer(qid, value, correctAnswer) {
+            userAnswers['choice_' + qid] = value;
+            userAnswers['choice_' + qid + '_correct'] = correctAnswer; // 保存正确答案（用于评分）
+            saveAnswers();
+        }
+        
+        // 保存填空题答案
+        function saveFillAnswer(qid, input) {
+            userAnswers['fill_' + qid] = input.value.trim();
+            saveAnswers();
+        }
+        
+        // 保存实验题答案
+        function saveExperimentAnswer(expId, qIndex, textarea) {
+            userAnswers['exp_' + expId + '_' + qIndex] = textarea.value.trim();
+            saveAnswers();
+        }
+        
+        // 保存计算题答案
+        function saveCalcAnswer(qid, textarea) {
+            userAnswers['calc_' + qid] = textarea.value.trim();
+            saveAnswers();
+        }
+        
+        // 开始计时器
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    alert('时间到！自动提交答案');
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+        
+        // 更新计时器显示
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('countdown').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 提交答案
+        async function submitQuiz() {
+            clearInterval(timer);
+            examEndTime = new Date();
+            
+            if (!confirm('确定要提交答案吗？提交后不能修改。')) {
+                timer = setInterval(() => {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        submitQuiz();
+                    }
+                }, 1000);
+                return;
+            }
+            
+            await calculateScore();
+            await saveScoreToDatabase();
+        }
+        
+        // 计算分数
+        async function calculateScore() {
+            let totalScore = 0;
+            let results = [];
+            
+            // 选择题评分
+            questions.choice.slice(0, 10).forEach((q, index) => {
+                const userAnswer = userAnswers['choice_' + q.id];
+                const correctAnswer = userAnswers['choice_' + q.id + '_correct'] !== undefined ?
+                                 userAnswers['choice_' + q.id + '_correct'] : q.answer;
+                const options = q.shuffledOptions || q.options;
+                const isCorrect = userAnswer == correctAnswer;
+                if (isCorrect) {
+                    totalScore += q.score;
+                }
+                results.push({
+                    type: 'choice',
+                    id: q.id,
+                    question: q.question,
+                    userAnswer: userAnswer !== undefined ? options[userAnswer] : '未作答',
+                    correctAnswer: options[correctAnswer],
+                    isCorrect: isCorrect,
+                    score: isCorrect ? q.score : 0,
+                    fullScore: q.score,
+                    tag: q.tag
+                });
+            });
+            
+            // 填空题评分
+            questions.fill.forEach((q, index) => {
+                const userAnswer = userAnswers['fill_' + q.id];
+                const correctAnswers = q.answer.split(';');
+                let isCorrect = false;
+                
+                if (correctAnswers.length > 1) {
+                    const userAnswersArr = userAnswer ? userAnswer.split(';') : [];
+                    isCorrect = correctAnswers.every((ans, i) => 
+                        userAnswersArr[i] && userAnswersArr[i].trim() === ans.trim()
+                    );
+                } else {
+                    isCorrect = userAnswer === q.answer;
+                }
+                
+                if (isCorrect) {
+                    totalScore += q.score;
+                }
+                results.push({
+                    type: 'fill',
+                    id: q.id,
+                    question: q.question.replace(/<[^>]+>/g, ''),
+                    userAnswer: userAnswer || '未作答',
+                    correctAnswer: q.answer,
+                    isCorrect: isCorrect,
+                    score: isCorrect ? q.score : 0,
+                    fullScore: q.score,
+                    tag: q.tag
+                });
+            });
+            
+            // 实验题评分
+            questions.experiment.forEach((exp) => {
+                exp.questions.forEach((q, qIndex) => {
+                    const userAnswer = userAnswers['exp_' + exp.id + '_' + qIndex];
+                    const isCorrect = checkAnswerContains(userAnswer, q.a);
+                    if (isCorrect) {
+                        totalScore += q.score;
+                    }
+                    results.push({
+                        type: 'experiment',
+                        title: exp.title,
+                        question: q.q,
+                        userAnswer: userAnswer || '未作答',
+                        correctAnswer: q.a,
+                        isCorrect: isCorrect,
+                        score: isCorrect ? q.score : 0,
+                        fullScore: q.score,
+                        tag: exp.tag
+                    });
+                });
+            });
+            
+            // 计算题评分
+            questions.calculation.forEach((q) => {
+                const userAnswer = userAnswers['calc_' + q.id];
+                const hasSolution = userAnswer && userAnswer.includes('解') && userAnswer.includes('答');
+                const hasFormula = userAnswer && (userAnswer.includes('=') || userAnswer.includes('ρ') || 
+                                                     userAnswer.includes('p') || userAnswer.includes('P'));
+                const isCorrect = hasSolution && hasFormula;
+                if (isCorrect) {
+                    totalScore += q.score;
+                }
+                results.push({
+                    type: 'calculation',
+                    id: q.id,
+                    question: q.question.substring(0, 50) + '...',
+                    userAnswer: userAnswer ? userAnswer.substring(0, 100) + '...' : '未作答',
+                    correctAnswer: q.answer.substring(0, 50) + '...',
+                    isCorrect: isCorrect,
+                    score: isCorrect ? q.score : 0,
+                    fullScore: q.score,
+                    tag: q.tag
+                });
+            });
+            
+            // 显示结果
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('result').classList.add('active');
+            
+            document.getElementById('finalScore').textContent = totalScore.toFixed(1);
+            document.getElementById('studentInfo').textContent = 
+                `${studentInfo.name} | ${studentInfo.class} | 学号：${studentInfo.id}`;
+            
+            const duration = Math.round((examEndTime - examStartTime) / 1000 / 60);
+            document.getElementById('examTime').textContent = `答题用时：${duration} 分钟`;
+            
+            // 显示详细结果
+            let resultHtml = '';
+            results.forEach((r) => {
+                resultHtml += `
+                    <div class="question-result ${r.isCorrect ? 'correct' : 'wrong'}">
+                        <div style="font-weight: bold; margin-bottom: 5px;">
+                            [${r.tag}] ${r.type === 'experiment' ? r.title : r.question}
+                            ${!r.isCorrect ? `<span style="color: #dc3545;">✗</span>` : '<span style="color: #28a745;">✓</span>'}
+                        </div>
+                        <div>你的答案：${r.userAnswer}</div>
+                        ${!r.isCorrect ? `<div class="correct-answer">参考答案：${r.correctAnswer}</div>` : ''}
+                        <div style="margin-top: 5px; font-size: 14px;">
+                            得分：${r.score}/${r.fullScore}分
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('resultDetails').innerHTML = resultHtml;
+            
+            return { totalScore, results };
+        }
+        
+        // 检查答案是否包含关键词
+        function checkAnswerContains(userAnswer, correctAnswer) {
+            if (!userAnswer) return false;
+            const keywords = correctAnswer.replace(/[=（）()，,、]/g, ' ').split(/\s+/).filter(k => k.length > 1);
+            const matchedCount = keywords.filter(kw => userAnswer.includes(kw)).length;
+            return matchedCount >= Math.max(1, Math.floor(keywords.length * 0.5));
+        }
+        
+        // 保存成绩到数据库
+        async function saveScoreToDatabase() {
+            const { totalScore, results } = await calculateScore();
+            
+            const scoreData = {
+                studentId: studentInfo.id,
+                name: studentInfo.name,
+                class: studentInfo.class,
+                score: totalScore,
+                answers: userAnswers,
+                results: results,
+                examStartTime: examStartTime.toISOString(),
+                examEndTime: examEndTime.toISOString(),
+                duration: Math.round((examEndTime - examStartTime) / 1000 / 60)
+            };
+            
+            // 保存到localStorage（模拟数据库）
+            const allScores = JSON.parse(localStorage.getItem('physics_exam_scores') || '[]');
+            allScores.push(scoreData);
+            localStorage.setItem('physics_exam_scores', JSON.stringify(allScores));
+            
+            // 尝试发送到服务器（如果有后端）
+            try {
+                await fetch('/api/scores', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(scoreData)
+                });
+            } catch (e) {
+                console.log('保存到服务器失败，已保存到本地存储');
+            }
+            
+            return scoreData;
+        }
+        
+        // 导出成绩单
+        function exportScore() {
+            const { totalScore, results } = calculateScoreSync();
+            const duration = Math.round((examEndTime - examStartTime) / 1000 / 60);
+            
+            let content = `
+========================================
+        初中物理考试成绩单
+========================================
+
+姓名：${studentInfo.name}
+班级：${studentInfo.class}
+学号：${studentInfo.id}
+考试日期：${examStartTime.toLocaleDateString('zh-CN')}
+答题用时：${duration} 分钟
+----------------------------------------
+总分：${totalScore.toFixed(1)} / 80 分
+========================================
+
+【详细得分情况】
+========================================
+            `;
+            
+            results.forEach((r) => {
+                content += `
+[${r.tag}]
+${r.type === 'experiment' ? r.title : r.question}
+得分：${r.score} / ${r.fullScore}分 ${r.isCorrect ? '✓' : '✗'}
+`;
+                if (!r.isCorrect) {
+                    content += `参考答案：${r.correctAnswer}\n`;
+                }
+                content += '\n';
+            });
+            
+            content += `
+========================================
+        考试时间：${examStartTime.toLocaleString('zh-CN')}
+        提交时间：${examEndTime.toLocaleString('zh-CN')}
+========================================
+`;
+            
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${studentInfo.name}_${studentInfo.class}_成绩单.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // 同步计算分数（用于导出）
+        function calculateScoreSync() {
+            let totalScore = 0;
+            let results = [];
+            
+            questions.choice.slice(0, 10).forEach((q, index) => {
+                const userAnswer = userAnswers['choice_' + q.id];
+                const isCorrect = userAnswer == q.answer;
+                if (isCorrect) totalScore += q.score;
+                results.push({
+                    type: 'choice', question: q.question, isCorrect, 
+                    score: isCorrect ? q.score : 0, fullScore: q.score, tag: q.tag,
+                    correctAnswer: q.options[q.answer]
+                });
+            });
+            
+            questions.fill.forEach((q, index) => {
+                const userAnswer = userAnswers['fill_' + q.id];
+                const correctAnswers = q.answer.split(';');
+                let isCorrect = correctAnswers.length > 1 ? 
+                    correctAnswers.every((ans, i) => userAnswer && userAnswer.split(';')[i] && userAnswer.split(';')[i].trim() === ans.trim()) :
+                    userAnswer === q.answer;
+                if (isCorrect) totalScore += q.score;
+                results.push({
+                    type: 'fill', question: q.question.replace(/<[^>]+>/g, ''), isCorrect,
+                    score: isCorrect ? q.score : 0, fullScore: q.score, tag: q.tag,
+                    correctAnswer: q.answer
+                });
+            });
+            
+            questions.experiment.forEach((exp) => {
+                exp.questions.forEach((q, qIndex) => {
+                    const userAnswer = userAnswers['exp_' + exp.id + '_' + qIndex];
+                    const isCorrect = checkAnswerContains(userAnswer, q.a);
+                    if (isCorrect) totalScore += q.score;
+                    results.push({
+                        type: 'experiment', title: exp.title, question: q.q, isCorrect,
+                        score: isCorrect ? q.score : 0, fullScore: q.score, tag: exp.tag,
+                        correctAnswer: q.a
+                    });
+                });
+            });
+            
+            questions.calculation.forEach((q) => {
+                const userAnswer = userAnswers['calc_' + q.id];
+                const hasSolution = userAnswer && userAnswer.includes('解') && userAnswer.includes('答');
+                const isCorrect = hasSolution;
+                if (isCorrect) totalScore += q.score;
+                results.push({
+                    type: 'calculation', question: q.question.substring(0, 50) + '...', isCorrect,
+                    score: isCorrect ? q.score : 0, fullScore: q.score, tag: q.tag,
+                    correctAnswer: q.answer.substring(0, 50) + '...'
+                });
+            });
+            
+            return { totalScore, results };
+        }
+        
+        // 重新答题
+        function restartQuiz() {
+            if (!confirm('确定要重新答题吗？所有答案将被清空。')) {
+                return;
+            }
+            
+            localStorage.removeItem('physics_exam_answers');
+            localStorage.removeItem('physics_exam_student');
+            userAnswers = {};
+            timeLeft = 3600;
+            examStartTime = null;
+            examEndTime = null;
+            
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('login').style.display = 'block';
+            
+            document.getElementById('name').value = '';
+            document.getElementById('class').value = '';
+            document.getElementById('id').value = '';
+        }
+        
+        // 页面加载时检查是否有保存的答案
+        window.onload = function() {
+            loadAnswers();
+        };
+        
+        // 微信分享功能
+        function shareToWechat() {
+            const { totalScore, results } = calculateScoreSync();
+            const duration = Math.round((examEndTime - examStartTime) / 1000 / 60);
+            
+            // 统计各题型分数
+            let choiceScore = 0, fillScore = 0, expScore = 0, calcScore = 0;
+            results.forEach(r => {
+                if (r.type === 'choice') choiceScore += r.score;
+                else if (r.type === 'fill') fillScore += r.score;
+                else if (r.type === 'experiment') expScore += r.score;
+                else if (r.type === 'calculation') calcScore += r.score;
+            });
+            
+            // 方案1：生成分享链接
+            const shareParams = new URLSearchParams({
+                name: studentInfo.name,
+                class: studentInfo.class,
+                score: totalScore.toFixed(1),
+                duration: duration,
+                choice: choiceScore.toFixed(1),
+                fill: fillScore.toFixed(1),
+                exp: expScore.toFixed(1),
+                calc: calcScore.toFixed(1),
+                ts: examEndTime.getTime()
+            });
+            
+            const shareUrl = `${window.location.origin}${window.location.pathname.replace('index.html', '')}share.html?${shareParams.toString()}`;
+            
+            // 方案2：生成分享卡片文本
+            const grade = totalScore < 60 ? '需努力' : (totalScore < 70 ? '及格' : (totalScore < 80 ? '良好' : '优秀'));
+            const shareCard = `📚 物理考试成绩分享卡
+━━━━━━━━━━━━━━━━━━━━━
+🎯 成绩: ${totalScore.toFixed(1)} / 80 分
+⭐ 等级: ${grade}
+👤 姓名: ${studentInfo.name}
+🏫 班级: ${studentInfo.class}
+⏱️  用时: ${duration} 分钟
+📅 日期: ${examStartTime.toLocaleDateString('zh-CN')}
+━━━━━━━━━━━━━━━━━━━━━
+
+【题型分数明细】
+选择题: ${choiceScore.toFixed(0)} / 30 分
+填空题: ${fillScore.toFixed(0)} / 15 分
+实验题: ${expScore.toFixed(0)} / 32 分
+计算题: ${calcScore.toFixed(0)} / 15 分
+
+💡 继续加油，再接再厉！
+🔗 分享链接: ${shareUrl}`;
+            
+            // 复制分享卡片到剪贴板
+            copyToClipboard(shareCard);
+            
+            // 显示分享选项
+            const choice = confirm('✅ 成绩卡已复制到剪贴板！\n\n【复制的内容】\n' + shareCard + '\n\n是否要打开分享页面进一步分享？');
+            
+            if (choice) {
+                // 打开分享页面
+                window.open(shareUrl, '_blank');
+            }
+        }
+        
+        // 复制到剪贴板
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                // 现代浏览器
+                navigator.clipboard.writeText(text).then(() => {
+                    console.log('已复制到剪贴板');
+                }).catch(() => {
+                    fallbackCopyToClipboard(text);
+                });
+            } else {
+                // 兼容旧浏览器
+                fallbackCopyToClipboard(text);
+            }
+        }
+        
+        // 复制到剪贴板的备选方案
+        function fallbackCopyToClipboard(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                console.log('已复制到剪贴板');
+            } catch (e) {
+                console.error('复制失败:', e);
+            }
+            document.body.removeChild(textArea);
+        }
+        
+        // 微信群分享配置（可选）
+        function generateWechatShareLink() {
+            const { totalScore } = calculateScoreSync();
+            const duration = Math.round((examEndTime - examStartTime) / 1000 / 60);
+            
+            // 生成分享URL（如果需要二维码）
+            const shareData = {
+                studentName: studentInfo.name,
+                studentClass: studentInfo.class,
+                studentId: studentInfo.id,
+                score: totalScore,
+                duration: duration,
+                timestamp: examEndTime.getTime()
+            };
+            
+            // 可以将此数据编码到URL中，生成二维码分享
+            const queryString = new URLSearchParams(shareData).toString();
+            const shareUrl = `${window.location.origin}${window.location.pathname}?share=1&${queryString}`;
+            
+            return shareUrl;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+⚡ VERCEL 部署 - 3步快速指南
+
+【第1步】上传到 GitHub（2分钟）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. 打开：github.com
+2. 点击：+ → New repository
+3. 填写：
+   - 名称：physics-exam-system
+   - 选择：Public（公开）
+4. 点击：Create repository
+5. 进入仓库 → Add file → Upload files
+6. 把本文件夹的所有文件拖进去
+7. 点击：Commit changes ✓
+
+【第2步】连接 Vercel（1分钟）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. 打开：vercel.com
+2. 点击：Sign Up（用GitHub账号登录）
+3. 点击：New Project
+4. 选择：physics-exam-system
+5. 点击：Import
+6. 等待部署完成...⏳
+
+【第3步】获得公网链接（立即可用）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+部署完成后，你会看到：
+https://physics-exam-system.vercel.app
+
+🎉 现在可以在微信中打开了！
+
+【在微信中测试】
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. 打开微信
+2. 粘贴链接：https://physics-exam-system.vercel.app
+3. 点击打开
+4. ✅ 成功！
+
+【分享到微信群】
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+复制下面的文本到微信群：
+
+---
+同学们好！物理在线考试已上线 🎯
+
+📱 点击进入：https://physics-exam-system.vercel.app
+或者
+📲 扫码进入：https://physics-exam-system.vercel.app/qrcode.html
+
+【考试信息】
+⏱️ 60分钟计时
+🎯 80分满分
+📝 160道题库（随机组卷）
+✅ 自动评分
+📊 完成后分享成绩到群里
+
+加油！💪
+---
+
+【二维码方式】
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+想用二维码分享？
+1. 打开：https://physics-exam-system.vercel.app/qrcode.html
+2. 点击：🔄 更新二维码
+3. 点击：⬇️ 下载二维码
+4. 发送二维码图片到微信群 ✓
+
+【常见问题】
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Q：部署后还是打不开？
+A：等1-2分钟后刷新，首次部署需要时间
+
+Q：怎样更新题目？
+A：修改本地文件 → 上传到GitHub → Vercel自动更新
+
+Q：Vercel免费吗？
+A：完全免费！无限期使用
+
+Q：可以用自己的域名吗？
+A：可以，在 Vercel 项目设置中添加域名
+
+【需要帮助？】
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+详细指南：查看 VERCEL_部署指南.md
+问题排查：查看 README.md
+
+🚀 现在就开始部署吧！
